@@ -16,7 +16,7 @@ jobs:
 
       - name: Generate recent projects list
         env:
-          USER: YOUR_USERNAME            # <-- replace
+          USER: ${{ github.repository_owner }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           DATA=$(curl -s -H "Authorization: token $GH_TOKEN" \
@@ -38,13 +38,13 @@ jobs:
           python3 - <<'EOF'
           import os, re
           new = os.environ['LIST']
-          with open('README.md', encoding='utf-8') as f:
+          with open('ReadMe.md', encoding='utf-8') as f:
               c = f.read()
           c = re.sub(
               r'(<!-- RECENT_PROJECTS:START -->).*?(<!-- RECENT_PROJECTS:END -->)',
               lambda m: f"{m.group(1)}\n{new}\n{m.group(2)}",
               c, flags=re.S)
-          with open('README.md', 'w', encoding='utf-8') as f:
+          with open('ReadMe.md', 'w', encoding='utf-8') as f:
               f.write(c)
           EOF
 
@@ -52,6 +52,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
+          git add ReadMe.md
           git diff --staged --quiet || git commit -m "Update recent projects"
           git push
